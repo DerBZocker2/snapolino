@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 import cloudsync
 import config
 import hardware
+import localgallery
 from camera import CameraThread
 from gallery import GalleryUploadWorker
 from output import OutputWorker
@@ -337,6 +338,7 @@ class Fotobox(QWidget):
         self._start_worker()
         self._start_printer_watcher()
         self._start_gallery_worker()
+        self._start_local_gallery()
 
         QShortcut(QKeySequence("Ctrl+Shift+Q"), self, activated=self.request_exit)
         QShortcut(QKeySequence("Ctrl+Shift+S"), self, activated=self.trigger_resync)
@@ -573,6 +575,26 @@ class Fotobox(QWidget):
         l4 = QVBoxLayout(p4)
         self.collage_view = QLabel()
         self.collage_view.setAlignment(Qt.AlignCenter)
+
+        # Lokale Vor-Ort-Galerie (siehe localgallery.py): eigener QR-Code
+        # je Durchgang, zeigt nur die Fotos GENAU dieser einen Aufnahme -
+        # rein lokal ueber den WLAN-Hotspot der Box, unabhaengig von
+        # Internet/Online-Galerie/Drucken. Standardmaessig ausgeblendet,
+        # erscheint erst mit dem fertigen QR-Code in _build_collage().
+        self.local_gallery_qr_row = QWidget()
+        qr_row = QHBoxLayout(self.local_gallery_qr_row)
+        self.local_gallery_qr_label = QLabel()
+        self.local_gallery_qr_label.setFixedSize(130, 130)
+        self.local_gallery_qr_label.setAlignment(Qt.AlignCenter)
+        qr_caption = QLabel(
+            "Scan für eure Fotos von diesem Durchgang - direkt hier vor Ort, kein Internet nötig."
+        )
+        qr_caption.setWordWrap(True)
+        qr_caption.setStyleSheet("font-size: 16px;")
+        qr_row.addWidget(self.local_gallery_qr_label)
+        qr_row.addWidget(qr_caption, 1)
+        self.local_gallery_qr_row.setVisible(False)
+
         row4 = QHBoxLayout()
         self.btn_restart = QPushButton("Neu starten")
         self.btn_print = QPushButton("Drucken")
@@ -585,6 +607,7 @@ class Fotobox(QWidget):
         self.btn_restart.clicked.connect(self._reset)
         self.btn_print.clicked.connect(self.finish_session)
         l4.addWidget(self.collage_view, 1)
+        l4.addWidget(self.local_gallery_qr_row)
         l4.addLayout(row4)
         self.pages.addWidget(p4)
 
@@ -714,6 +737,10 @@ class Fotobox(QWidget):
     def _start_gallery_worker(self):
         self.gallery_worker = GalleryUploadWorker()
         self.gallery_worker.start()
+
+    def _start_local_gallery(self):
+        self.local_gallery_server = localgallery.LocalGalleryServer()
+        self.local_gallery_server.start()
 
     def _on_printer_status(self, ready, name, message):
         self.dot_printer.set_ok(ready, message or name)
@@ -1008,9 +1035,32 @@ class Fotobox(QWidget):
         self.pages.setCurrentIndex(PAGE_COLLAGE)
         self._set_buttons(True)
         log.info("Collage fertig")
+        self._show_local_gallery_qr()
 
         if config.RESULT_SECONDS > 0:
             QTimer.singleShot(config.RESULT_SECONDS * 1000, self.finish_session)
+
+    def _show_local_gallery_qr(self):
+        """Registriert diesen einen Durchgang bei der lokalen Vor-Ort-
+        Galerie (siehe localgallery.py) und zeigt den dazugehoerigen
+        QR-Code an. Schlaegt das aus irgendeinem Grund fehl (Server nicht
+        gestartet, QR-Erzeugung), bleibt die Collage-Seite trotzdem normal
+        nutzbar, nur ohne den QR-Code - rein zusaetzliche Funktion, darf
+        den eigentlichen Ablauf nie blockieren."""
+        try:
+            photos = [
+                (f"foto{i + 1}.jpg", prepare_single_print(frame, config.RATIO))
+                for i, frame in enumerate(self.slot_frames)
+            ]
+            photos.append(("collage.jpg", self.collage_result))
+            token = localgallery.register_session(photos)
+            url = localgallery.build_url(token)
+            qr_img = localgallery.generate_qr_image(url)
+            self.local_gallery_qr_label.setPixmap(pil_to_pixmap(qr_img, 130, 130))
+            self.local_gallery_qr_row.setVisible(True)
+        except Exception:
+            log.exception("Lokaler Galerie-QR-Code konnte nicht erzeugt werden")
+            self.local_gallery_qr_row.setVisible(False)
 
     def finish_session(self):
         if self.collage_result is None:
@@ -1073,6 +1123,7 @@ class Fotobox(QWidget):
         self.collage_result = None
         self.selected_print_index = None
         self.print_copies = 1
+        self.local_gallery_qr_row.setVisible(False)
         self._set_buttons(True)
         self.pages.setCurrentIndex(PAGE_READY)
 
@@ -1299,6 +1350,7 @@ class Fotobox(QWidget):
         self.worker.stop()
         self.printer_watcher.stop()
         self.gallery_worker.stop()
+        self.local_gallery_server.stop()
         release_awake()
         if config.FULLSCREEN:
             set_taskbar_visible(True)

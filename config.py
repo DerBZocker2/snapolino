@@ -68,6 +68,18 @@ RESULT_SECONDS = _get_int("box", "result_seconds", 0)       # 0 = warten auf Tas
 # Aufnahmesession.
 RETURN_BUFFER_DAYS = _get_int("box", "return_buffer_days", 2)
 
+# Lokale Vor-Ort-Galerie (siehe localgallery.py) - zeigt jeder Gruppe per
+# eigenem QR-Code nur ihre eigenen, gerade aufgenommenen Fotos, komplett
+# ohne Internetverbindung ueber den lokalen WLAN-Hotspot der Box (siehe
+# deploy/KIOSK_SETUP.md). LOCAL_GALLERY_HOST ist standardmaessig die feste
+# Gateway-Adresse, die Windows' "Mobiler Hotspot" (ICS) immer vergibt - bei
+# einem externen Reiserouter statt des eingebauten Hotspots in box.ini
+# ueberschreiben.
+LOCAL_GALLERY_ENABLED = _get_bool("local_gallery", "enabled", True)
+LOCAL_GALLERY_HOST = _get_str("local_gallery", "host", "192.168.137.1")
+LOCAL_GALLERY_PORT = _get_int("local_gallery", "port", 8743)
+LOCAL_GALLERY_SESSION_TTL_SECONDS = _get_int("local_gallery", "session_ttl_seconds", 6 * 60 * 60)
+
 # Eingebautes Standardlayout (4 Bilder als 2x2-Collage), falls die Box
 # noch nie erfolgreich mit der Cloud synchronisiert hat. Die Box muss
 # auch ganz ohne Internetverbindung voll funktionieren.

@@ -11,8 +11,8 @@ deutschlandweit). Diese Software läuft auf der Box selbst.
 - Touchscreen, Vollbild, keine Tastatur im Betrieb
 
 ## Stack
-Python 3.10, PySide6 (Qt), OpenCV, Pillow, pywin32, pygrabber, requests.
-Build mit PyInstaller `--onedir --windowed`.
+Python 3.10, PySide6 (Qt), OpenCV, Pillow, pywin32, pygrabber, requests,
+qrcode. Build mit PyInstaller `--onedir --windowed`.
 
 ## Dateien
 - `main.py` – Qt-Oberfläche, Zustandsautomat
@@ -23,6 +23,9 @@ Build mit PyInstaller `--onedir --windowed`.
   spaeter eingereihter Fotos blockiert)
 - `gallery.py` – GalleryUploadWorker: laedt Fotos/Collagen automatisch in
   die Online-Galerie der Cloud hoch (siehe "Online-Galerie" unten)
+- `localgallery.py` – LocalGalleryServer: lokaler, rein offline nutzbarer
+  Vor-Ort-Galerie-Server pro Aufnahme-Durchgang (siehe "Lokale
+  Vor-Ort-Galerie" unten)
 - `cloudsync.py` – Konfiguration und Rahmen vom Server holen, Preflight
 - `config.py` – Konstanten, liest `box.ini` (nicht im Repo)
 
@@ -1485,6 +1488,72 @@ dadurch unangetastet).
   nicht ausgeblendeten Fotos der Veranstaltung, wer den Verwalter-Link
   kennt (nur die Buchende Person, per Mail verschickt), zusaetzlich alle
   ausgeblendeten und kann die Sichtbarkeit aendern.
+
+## Lokale Vor-Ort-Galerie
+Ergaenzt die Online-Galerie (siehe oben) um einen zweiten, komplett
+unabhaengigen Zugangsweg zu denselben Fotos: direkt waehrend des Events,
+ganz ohne Internetverbindung, ueber einen WLAN-Hotspot, den die Box selbst
+aufspannt. Die Online-Galerie bleibt dabei unveraendert (Upload erst nach
+dem Event, sobald wieder Internet da ist) - beide Wege greifen auf
+dieselben lokal gespeicherten Fotos zu, schliessen sich aber nicht
+gegenseitig aus.
+
+- **`localgallery.py`, `LocalGalleryServer`**: ein eigener, leichtgewichtiger
+  HTTP-Server (reine Python-Standardbibliothek `http.server`, keine neue
+  Server-Abhaengigkeit) laeuft als Hintergrund-Thread parallel zu
+  `OutputWorker`/`GalleryUploadWorker` (`_start_local_gallery()` in
+  main.py, gestartet/gestoppt wie die anderen Worker). Ist
+  `config.LOCAL_GALLERY_ENABLED` aus oder der Port belegt, bleibt die Box
+  trotzdem voll funktionsfaehig - rein zusaetzliche Funktion, darf den
+  Hauptablauf nie blockieren.
+- **Pro Durchgang statt pro Buchung.** Da an einem Abend viele
+  verschiedene Gruppen dieselbe Box nutzen, braeuchte ein Zugang fuer die
+  ganze Buchung jeder Gruppe Einblick in die Fotos aller anderen Gruppen -
+  stattdessen bekommt **jeder einzelne abgeschlossene Durchgang** (sobald
+  die Collage fertig ist, `_build_collage()` in main.py) einen eigenen,
+  zufaelligen Token (`localgallery.register_session()`,
+  `secrets.token_urlsafe(8)` - unratbar, aber ohne Login, analog zu den
+  Online-Galerie-Links). Die Fotos werden dafuer als JPEG-Bytes direkt im
+  Speicher gehalten (nicht als Dateipfade), damit der QR-Code sofort
+  funktioniert, unabhaengig vom asynchronen Speichern ueber `OutputWorker`.
+  Ein Token zeigt ausschliesslich die Fotos genau dieses einen Durchgangs -
+  der HTTP-Handler kennt pro Token nur dessen eigene Dateinamen, ein
+  Dateiname aus einem anderen Durchgang liefert unter einem fremden Token
+  bewusst 404 (per Playwright/direktem HTTP-Test verifiziert).
+- **QR-Code auf der COLLAGE-Seite** (main.py, `_show_local_gallery_qr()`,
+  Zeile `self.local_gallery_qr_row`): erscheint automatisch, sobald die
+  Collage fertig ist, unterhalb des grossen Collage-Bilds und oberhalb der
+  Knoepfe "Neu starten"/"Drucken" - unabhaengig davon, ob gedruckt wird
+  oder der Drucker gerade ein Problem hat. Schlaegt die QR-Erzeugung aus
+  irgendeinem Grund fehl, bleibt die Zeile einfach ausgeblendet
+  (`try`/`except` um die ganze Funktion) statt die Collage-Seite
+  unbrauchbar zu machen. Wird in `_reset()` wieder versteckt, damit beim
+  naechsten Durchgang nicht kurz der QR-Code der vorherigen Gruppe
+  aufblitzt.
+- **`config.LOCAL_GALLERY_HOST`** (Standard `192.168.137.1`, box.ini
+  `[local_gallery] host`): die feste Gateway-Adresse, die Windows'
+  eingebauter "Mobiler Hotspot" (basiert auf ICS) immer vergibt - bei
+  einem externen Reiserouter statt des eingebauten Hotspots in box.ini
+  auf dessen tatsaechliche Adresse umstellen. `LOCAL_GALLERY_PORT`
+  (Standard 8743), `LOCAL_GALLERY_SESSION_TTL_SECONDS` (Standard 6h -
+  reines Sicherheitsnetz gegen unbegrenztes Speicherwachstum bei sehr
+  langen Veranstaltungen, kein echtes Zugriffslimit) ebenfalls ueber
+  box.ini anpassbar.
+- **Der Windows-Hotspot selbst wird nicht programmatisch gesteuert** -
+  bewusst eine manuelle Einstellung des Betreibers vor dem Versand (siehe
+  `deploy/KIOSK_SETUP.md`), nicht automatisiert per Code. Das passt zum
+  bestehenden Offline-First-Prinzip: waehrend eines Events hat die Box
+  ohnehin kein echtes Internet, der Hotspot ersetzt dafuer keine zweite
+  gleichzeitige Internetverbindung, sondern laeuft exklusiv als rein
+  lokales Netz, solange die Box beim Kunden ist. Fuer den Cloud-Sync
+  danach (Rueckgabe/Vorbereitungsmodus) wird der Hotspot einfach wieder
+  ausgeschaltet und die Box normal mit echtem WLAN verbunden.
+- **Keine Thumbnails/Komprimierung extra fuers lokale Netz** - die Fotos
+  werden in der ohnehin fuer den Druck vorbereiteten Aufloesung
+  ausgeliefert (ueber WLAN-Hotspot-Bandbreite kein Problem bei einer
+  Handvoll Bildern). Faellt das bei sehr vielen Zusatzformaten/Bildern je
+  Durchgang doch ins Gewicht, waere eine zusaetzliche Vorschaugroesse ein
+  moeglicher spaeterer Ausbau.
 
 ## Startseite: Kundenbewertungen und Illustrationen
 Im Panel unter **Bewertungen** (`testimonials.php`/`testimonial_form.php`)

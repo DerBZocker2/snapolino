@@ -61,6 +61,35 @@ Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Wi
 Remove-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layout" -Name "Scancode Map"
 ```
 
+## Lokale Vor-Ort-Galerie: Mobiler Hotspot einrichten
+
+Die lokale Vor-Ort-Galerie (siehe CLAUDE.md, "Lokale Vor-Ort-Galerie")
+braucht ein eigenes, von der Box selbst aufgespanntes WLAN, damit Gaeste
+ganz ohne Internetverbindung ihre Fotos abrufen koennen. Das Skript oben
+richtet das **nicht** automatisch ein - das passiert einmalig von Hand,
+bevor die Box versendet wird:
+
+1. **Windows-Einstellungen → Netzwerk & Internet → Mobiler Hotspot**
+   oeffnen (auf dem Fotobox-Benutzerkonto).
+2. Hotspot einschalten, WLAN-Name/Passwort nach Wunsch vergeben (steht
+   z.B. als kleiner Aufkleber an der Box fuer die Gaeste, oder wird auf
+   dem Bildschirm neben dem QR-Code angezeigt).
+3. **Wichtig**: Windows vergibt dem Hotspot dabei grundsaetzlich die feste
+   Adresse `192.168.137.1` als eigene Gateway-IP (ICS-Standard) - das ist
+   genau der Wert, den `config.LOCAL_GALLERY_HOST` standardmaessig
+   erwartet. Nur bei einem externen Reiserouter statt des eingebauten
+   Windows-Hotspots muss `[local_gallery] host` in `box.ini` auf dessen
+   tatsaechliche Adresse angepasst werden.
+4. Vor dem Rueckversand/der naechsten Cloud-Synchronisation den Hotspot
+   wieder ausschalten und die Box normal mit echtem WLAN verbinden -
+   Hotspot und normale Internetverbindung laufen auf demselben WLAN-Chip
+   nicht gleichzeitig.
+
+Ein Funktionstest vor dem Versand: Mit einem Smartphone mit dem
+Hotspot-WLAN verbinden, einen Testdurchgang an der Box machen und
+pruefen, ob der QR-Code auf der Collage-Seite tatsaechlich zu den
+richtigen Fotos fuehrt.
+
 ## Was das Skript NICHT abdeckt (spaeter ggf. noetig)
 
 - **Vollstaendiger Kiosk-Modus** (kein Desktop/Explorer/Taskleiste

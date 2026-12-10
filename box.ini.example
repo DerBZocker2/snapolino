@@ -33,3 +33,16 @@ result_seconds = 0
 ; die Box sperrt und um Rueckgabe bittet (Event 20.9, Wert 2 -> gesperrt
 ; ab dem 22.9)
 return_buffer_days = 2
+
+[local_gallery]
+; Lokale Vor-Ort-Galerie (siehe CLAUDE.md) - zeigt jeder Gruppe per eigenem
+; QR-Code nur ihre eigenen Fotos, komplett ohne Internetverbindung ueber
+; den von der Box selbst aufgespannten WLAN-Hotspot (siehe deploy/KIOSK_SETUP.md).
+enabled = true
+; Feste Gateway-Adresse von Windows' "Mobiler Hotspot" (ICS-Standard) -
+; nur bei einem externen Reiserouter statt des eingebauten Hotspots anpassen.
+host = 192.168.137.1
+port = 8743
+; Reines Sicherheitsnetz gegen unbegrenztes Speicherwachstum bei sehr
+; langen Veranstaltungen, kein echtes Zugriffslimit. 21600 = 6 Stunden.
+session_ttl_seconds = 21600
