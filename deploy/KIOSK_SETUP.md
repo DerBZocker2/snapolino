@@ -104,6 +104,35 @@ bevor die Box versendet wird:
    Hotspot und normale Internetverbindung laufen auf demselben WLAN-Chip
    nicht gleichzeitig.
 
+### Hotspot automatisch bei jedem Login starten (optional)
+
+Windows bietet dafuer keinen eingebauten Schalter - `deploy/start-mobile-
+hotspot.ps1` schaltet den Hotspot per Windows-Runtime-API ein, falls er
+noch aus ist (best-effort: schlaegt es fehl, landet nur eine Warnung im
+Log, nichts blockiert). Als eigene geplante Aufgabe eingerichtet, startet
+er dann automatisch bei jeder Anmeldung, genau wie "Fotobox-Autostart":
+
+```powershell
+# Datei vorher nach C:\Fotobox\start-mobile-hotspot.ps1 kopieren, dann
+# als Administrator ausfuehren:
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Fotobox\start-mobile-hotspot.ps1"'
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User "<Benutzername>"
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+
+Unregister-ScheduledTask -TaskName "Mobiler-Hotspot-Autostart" -Confirm:$false -ErrorAction SilentlyContinue
+Register-ScheduledTask -TaskName "Mobiler-Hotspot-Autostart" -Action $action -Trigger $trigger -Settings $settings -User "<Benutzername>" -Force
+```
+
+**Achtung, bewusster Zielkonflikt**: Diese Aufgabe versucht den Hotspot bei
+**jedem** Login einzuschalten - auch waehrend des Vorbereitungsmodus nach
+der Rueckgabe, wenn die Box eigentlich per echtem WLAN fuer den Cloud-Sync
+online sein soll (Hotspot und normale Internetverbindung laufen nicht
+gleichzeitig auf demselben WLAN-Chip, siehe oben). Vor einem Cloud-Sync
+entweder die Aufgabe kurz deaktivieren
+(`Disable-ScheduledTask -TaskName "Mobiler-Hotspot-Autostart"`) oder den
+Hotspot danach manuell wieder ausschalten, bevor man sich mit echtem WLAN
+verbindet.
+
 Ein Funktionstest vor dem Versand: Mit einem Smartphone mit dem
 Hotspot-WLAN verbinden, einen Testdurchgang an der Box machen und
 pruefen, ob der QR-Code auf der Collage-Seite tatsaechlich zu den

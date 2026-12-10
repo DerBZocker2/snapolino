@@ -1560,15 +1560,20 @@ gegenseitig aus.
   beide leer = genereller Hinweistext ohne konkreten Namen) lassen deshalb
   den tatsaechlichen WLAN-Namen/Passwort direkt als Text neben dem QR-Code
   anzeigen (`main.py`, Aufbau des `qr_caption`-Labels).
-- **Der Windows-Hotspot selbst wird nicht programmatisch gesteuert** -
-  bewusst eine manuelle Einstellung des Betreibers vor dem Versand (siehe
-  `deploy/KIOSK_SETUP.md`), nicht automatisiert per Code. Das passt zum
-  bestehenden Offline-First-Prinzip: waehrend eines Events hat die Box
-  ohnehin kein echtes Internet, der Hotspot ersetzt dafuer keine zweite
-  gleichzeitige Internetverbindung, sondern laeuft exklusiv als rein
-  lokales Netz, solange die Box beim Kunden ist. Fuer den Cloud-Sync
-  danach (Rueckgabe/Vorbereitungsmodus) wird der Hotspot einfach wieder
-  ausgeschaltet und die Box normal mit echtem WLAN verbunden.
+- **Der Windows-Hotspot selbst wird nicht aus `main.py` heraus gesteuert**
+  (kein Platz in der Python-Box-Software dafuer, rein ein Windows-/
+  Deployment-Thema). Standardmaessig manuelle Einstellung des Betreibers
+  vor dem Versand (siehe `deploy/KIOSK_SETUP.md`); optional per
+  `deploy/start-mobile-hotspot.ps1` (Windows-Runtime-API, best-effort) als
+  eigene geplante Aufgabe automatisierbar, die den Hotspot bei jeder
+  Anmeldung einschaltet, falls er noch aus ist - spart das manuelle
+  Einschalten vor jedem Event. Bewusster Zielkonflikt dabei: diese Aufgabe
+  wuerde den Hotspot auch waehrend des Vorbereitungsmodus nach der
+  Rueckgabe wieder einschalten wollen, wenn die Box eigentlich per echtem
+  WLAN fuer den Cloud-Sync online sein soll (Hotspot und normale
+  Internetverbindung laufen nicht gleichzeitig auf demselben WLAN-Chip) -
+  vor einem Cloud-Sync die Aufgabe kurz deaktivieren oder den Hotspot
+  danach manuell wieder ausschalten (siehe `deploy/KIOSK_SETUP.md`).
 - **Bekannte Einschraenkung: max. 8 gleichzeitige Geraete** am Windows-
   eigenen Mobilen Hotspot (ICS-bedingt, keine offizielle Einstellung zum
   Erhoehen - siehe deploy/KIOSK_SETUP.md fuer den Ersatz per externem
