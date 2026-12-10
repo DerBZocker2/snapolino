@@ -9,6 +9,12 @@
 
     Aufruf (PowerShell als Administrator):
         .\windows-kiosk-setup.ps1 -Username fotobox -Password "IhrPasswort" -ExePath "C:\Fotobox\Fotobox.exe"
+
+    Hat der Fotobox-Benutzer kein Passwort, -Password "" (leerer String)
+    uebergeben - das entspricht dann dem tatsaechlichen (leeren) Passwort.
+    Irgendein Platzhalter-Passwort einzutragen wuerde den automatischen
+    Login kaputt machen, da Windows dann mit einem falschen Passwort
+    einzuloggen versucht.
 #>
 
 #Requires -RunAsAdministrator
@@ -18,6 +24,7 @@ param(
     [string]$Username,
 
     [Parameter(Mandatory = $true)]
+    [AllowEmptyString()]
     [string]$Password,
 
     [string]$ExePath = "C:\Fotobox\Fotobox.exe"

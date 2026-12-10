@@ -34,6 +34,20 @@ cd C:\Pfad\zum\snapolino-repo\deploy
 .\windows-kiosk-setup.ps1 -Username fotobox -Password "IhrPasswort" -ExePath "C:\Fotobox\Fotobox.exe"
 ```
 
+Hat der Fotobox-Benutzer kein Passwort, `-Password ""` (leerer String)
+uebergeben - das entspricht dann dem tatsaechlichen (leeren) Passwort.
+Irgendein Platzhalter-Passwort einzutragen wuerde den automatischen Login
+kaputt machen, da Windows dann mit einem falschen Passwort einzuloggen
+versucht.
+
+Meldet PowerShell "Ausfuehrung von Skripts ist auf diesem System
+deaktiviert", einmalig nur fuer diese Sitzung erlauben und den Aufruf
+wiederholen:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
 Danach einmal neu starten, um zu pruefen, dass die Box direkt im
 Vollbild landet.
 
