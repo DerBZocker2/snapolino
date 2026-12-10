@@ -63,6 +63,18 @@ function assign_box_and_confirm(int $bookingId, int $boxId = 0): bool
 
     db()->beginTransaction();
 
+    // Eine Box darf immer nur genau einer Buchung zugeordnet sein - sonst
+    // liefert api.php (box_id = ? AND status = 'bestaetigt', sortiert nach
+    // Eventdatum) ggf. weiterhin eine alte Buchung an die Box aus, obwohl
+    // sie laengst einer neuen zugeordnet wurde: wird eine Box per Drag &
+    // Drop direkt einer anderen Buchung zugewiesen, ohne vorher "Zuordnung
+    // aufheben" auf der alten zu klicken, blieb deren box_id bisher
+    // faelschlich bestehen - zwei "bestaetigt"-Buchungen zeigten dann
+    // gleichzeitig auf dieselbe Box, und je nach Eventdatum-Reihenfolge
+    // gewann die alte statt der neuen.
+    db()->prepare('UPDATE bookings SET box_id = NULL WHERE box_id = ? AND id != ?')
+        ->execute([$boxId, $bookingId]);
+
     db()->prepare("UPDATE bookings SET status = 'bestaetigt', box_id = ? WHERE id = ?")
         ->execute([$boxId, $bookingId]);
 

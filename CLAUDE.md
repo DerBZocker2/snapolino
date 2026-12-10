@@ -550,6 +550,20 @@ aufheben" auf der Box-Karte lässt sich die Zuordnung wieder entfernen
 ebenfalls erhöht) - die Buchung erscheint danach wieder unter "Buchungen
 ohne Box".
 
+**Eine Box gehoert immer nur genau einer Buchung** - `assign_box_and_confirm()`
+setzt deshalb vor der eigentlichen Zuordnung per `UPDATE bookings SET box_id
+= NULL WHERE box_id = ? AND id != ?` jede andere Buchung zurueck, die
+bisher auf dieselbe Box zeigte. Ohne das blieb eine Box per Drag & Drop
+direkt einer neuen Buchung zuweisbar, OHNE vorher "Zuordnung aufheben" bei
+der alten anzuklicken - dann zeigten zwei `bestaetigt`-Buchungen gleichzeitig
+auf dieselbe Box. `api.php` waehlt die "aktuelle" Buchung einer Box ueber
+`WHERE box_id = ? AND status = 'bestaetigt' AND event_date >= CURDATE()
+ORDER BY event_date ASC LIMIT 1` - lag das Eventdatum der alten Buchung vor
+dem der neuen, lieferte die Box der Kundschaft am Event-Tag faelschlich
+weiterhin die Begruessung/Extras der laengst ueberholten alten Buchung
+("eine alte Buchung, die nicht mehr existiert", so wie vom Kunden
+beschrieben), statt der tatsaechlich aktuell zugewiesenen.
+
 Jede Buchung bekommt bei der Erstellung (Schritt 2) automatisch eine
 **Design-PIN** (`bookings.customer_pin`, 4-stellig, `generate_customer_pin()`
 in `functions.php` - anders als `boxes.admin_pin` je Buchung statt je Box,
