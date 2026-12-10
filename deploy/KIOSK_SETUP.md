@@ -71,9 +71,14 @@ bevor die Box versendet wird:
 
 1. **Windows-Einstellungen → Netzwerk & Internet → Mobiler Hotspot**
    oeffnen (auf dem Fotobox-Benutzerkonto).
-2. Hotspot einschalten, WLAN-Name/Passwort nach Wunsch vergeben (steht
-   z.B. als kleiner Aufkleber an der Box fuer die Gaeste, oder wird auf
-   dem Bildschirm neben dem QR-Code angezeigt).
+2. Hotspot einschalten, WLAN-Name/Passwort nach Wunsch vergeben - in
+   `box.ini` unter `[local_gallery] wifi_ssid`/`wifi_password` eintragen,
+   dann erscheint genau dieser Name/Passwort automatisch als Hinweis
+   direkt neben dem QR-Code auf dem Bildschirm (ohne Eintrag erscheint
+   dort nur ein allgemeiner Hinweis ohne konkreten Namen). **Gaeste
+   muessen sich aktiv mit diesem WLAN verbinden, bevor der QR-Code
+   funktioniert** - das ist ohne diesen Hinweis nicht offensichtlich,
+   da es rein optisch wie ein normaler QR-Code aussieht.
 3. **Wichtig**: Windows vergibt dem Hotspot dabei grundsaetzlich die feste
    Adresse `192.168.137.1` als eigene Gateway-IP (ICS-Standard) - das ist
    genau der Wert, den `config.LOCAL_GALLERY_HOST` standardmaessig
@@ -88,7 +93,25 @@ bevor die Box versendet wird:
 Ein Funktionstest vor dem Versand: Mit einem Smartphone mit dem
 Hotspot-WLAN verbinden, einen Testdurchgang an der Box machen und
 pruefen, ob der QR-Code auf der Collage-Seite tatsaechlich zu den
-richtigen Fotos fuehrt.
+richtigen Fotos fuehrt. Bei dieser Gelegenheit gleich mitpruefen, ob
+sich der Hotspot ueberhaupt einschalten laesst, wenn die Box selbst
+gerade **kein** echtes Internet hat (z.B. Flugmodus/WLAN-Verbindung
+zum Router vorher trennen) - je nach Windows-Version/Treiber kann das
+unterschiedlich funktionieren, ein kurzer Test schafft Klarheit fuer
+den tatsaechlichen Offline-Einsatz beim Kunden.
+
+**Bekannte Einschraenkung: max. 8 gleichzeitige Geraete.** Windows'
+eingebauter Mobiler Hotspot erlaubt grundsaetzlich nur bis zu 8
+gleichzeitig verbundene Geraete (liegt an der zugrundeliegenden
+Technik, Internet Connection Sharing) - es gibt dafuer keine offizielle
+Einstellung zum Erhoehen, inoffizielle Registry-Tricks dazu sind nicht
+zuverlaessig und koennen mit jedem Windows-Update wieder wegfallen.
+Reicht das bei groesseren Feiern nicht aus, ist der in der Branche
+uebliche Ersatz ein kleiner, eigenstaendiger Reiserouter (z.B. von
+GL.iNet) statt des Windows-Hotspots - braucht ebenfalls kein Internet,
+hat aber deutlich hoehere Geraete-Limits. In dem Fall `[local_gallery]
+host` in `box.ini` auf die tatsaechliche Gateway-Adresse des Routers
+umstellen (siehe oben, Punkt 3).
 
 ## Was das Skript NICHT abdeckt (spaeter ggf. noetig)
 

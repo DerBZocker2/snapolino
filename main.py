@@ -586,8 +586,16 @@ class Fotobox(QWidget):
         self.local_gallery_qr_label = QLabel()
         self.local_gallery_qr_label.setFixedSize(130, 130)
         self.local_gallery_qr_label.setAlignment(Qt.AlignCenter)
+        if config.LOCAL_GALLERY_WIFI_SSID:
+            wifi_hint = f"Zuerst mit dem WLAN „{config.LOCAL_GALLERY_WIFI_SSID}“"
+            if config.LOCAL_GALLERY_WIFI_PASSWORD:
+                wifi_hint += f" (Passwort: {config.LOCAL_GALLERY_WIFI_PASSWORD})"
+            wifi_hint += " verbinden,"
+        else:
+            wifi_hint = "Zuerst mit dem WLAN der Fotobox verbinden,"
         qr_caption = QLabel(
-            "Scan für eure Fotos von diesem Durchgang - direkt hier vor Ort, kein Internet nötig."
+            f"{wifi_hint} dann den Code scannen - zeigt nur eure eigenen Fotos "
+            "von diesem Durchgang, direkt hier vor Ort, kein Internet nötig."
         )
         qr_caption.setWordWrap(True)
         qr_caption.setStyleSheet("font-size: 16px;")

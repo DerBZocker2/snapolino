@@ -46,3 +46,11 @@ port = 8743
 ; Reines Sicherheitsnetz gegen unbegrenztes Speicherwachstum bei sehr
 ; langen Veranstaltungen, kein echtes Zugriffslimit. 21600 = 6 Stunden.
 session_ttl_seconds = 21600
+
+; WLAN-Name/-Passwort des Hotspots (siehe Mobiler-Hotspot-Einrichtung in
+; deploy/KIOSK_SETUP.md), erscheinen als Hinweis auf der COLLAGE-Seite neben
+; dem QR-Code - Gaeste muessen sich erst mit diesem WLAN verbinden, bevor
+; der Code funktioniert. Leer lassen fuer einen generischen Hinweistext
+; ohne konkreten Namen.
+wifi_ssid =
+wifi_password =

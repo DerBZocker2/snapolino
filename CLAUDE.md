@@ -1553,6 +1553,13 @@ gegenseitig aus.
   reines Sicherheitsnetz gegen unbegrenztes Speicherwachstum bei sehr
   langen Veranstaltungen, kein echtes Zugriffslimit) ebenfalls ueber
   box.ini anpassbar.
+- **Gaeste muessen sich aktiv mit dem Hotspot-WLAN verbinden**, bevor der
+  QR-Code funktioniert - das ist rein optisch nicht erkennbar, ein QR-Code
+  sieht immer gleich aus. `config.LOCAL_GALLERY_WIFI_SSID`/
+  `_WIFI_PASSWORD` (box.ini `[local_gallery] wifi_ssid`/`wifi_password`,
+  beide leer = genereller Hinweistext ohne konkreten Namen) lassen deshalb
+  den tatsaechlichen WLAN-Namen/Passwort direkt als Text neben dem QR-Code
+  anzeigen (`main.py`, Aufbau des `qr_caption`-Labels).
 - **Der Windows-Hotspot selbst wird nicht programmatisch gesteuert** -
   bewusst eine manuelle Einstellung des Betreibers vor dem Versand (siehe
   `deploy/KIOSK_SETUP.md`), nicht automatisiert per Code. Das passt zum
@@ -1562,6 +1569,14 @@ gegenseitig aus.
   lokales Netz, solange die Box beim Kunden ist. Fuer den Cloud-Sync
   danach (Rueckgabe/Vorbereitungsmodus) wird der Hotspot einfach wieder
   ausgeschaltet und die Box normal mit echtem WLAN verbunden.
+- **Bekannte Einschraenkung: max. 8 gleichzeitige Geraete** am Windows-
+  eigenen Mobilen Hotspot (ICS-bedingt, keine offizielle Einstellung zum
+  Erhoehen - siehe deploy/KIOSK_SETUP.md fuer den Ersatz per externem
+  Reiserouter bei groesseren Feiern) sowie die ungeklaerte Frage, ob sich
+  der Hotspot auf der tatsaechlichen Zielhardware (Surface Go/ThinkPad
+  X12) auch ganz ohne echte Internetverbindung einschalten laesst (je
+  nach Windows-Version/WLAN-Treiber unterschiedlich, siehe Offene Punkte
+  unten - vor dem naechsten Event-Einsatz testen).
 - **Keine Thumbnails/Komprimierung extra fuers lokale Netz** - die Fotos
   werden in der ohnehin fuer den Druck vorbereiteten Aufloesung
   ausgeliefert (ueber WLAN-Hotspot-Bandbreite kein Problem bei einer
@@ -1643,12 +1658,17 @@ kann sie nicht abfangen).
   DMARC-Enforcement in Gmail/Yahoo u.a. an, braucht i.d.R. ein teures
   verifiziertes Markenzertifikat - fuer die aktuelle Groesse eher nicht
   lohnend).
-- Online-Galerie (siehe oben) hat noch keinen QR-Code auf der Box selbst
-  (z.B. auf der COLLAGE-Seite fuers direkte Scannen durch Gaeste vor Ort) -
-  aktuell nur per Mail-Link vom Admin verschickt, sobald die Box wieder
-  synchronisiert hat
 - Galerie-Fotos koennen nur einzeln heruntergeladen werden, kein
   "Alle als ZIP herunterladen"
+- Lokale Vor-Ort-Galerie (siehe oben): ungeklaert, ob sich Windows' Mobiler
+  Hotspot auf der tatsaechlichen Zielhardware auch ganz ohne echte
+  Internetverbindung einschalten laesst (je nach Windows-Version/WLAN-
+  Treiber unterschiedlich) - vor dem naechsten Event-Einsatz testen
+  (Internet trennen, Hotspot versuchsweise einschalten). Ausserdem fest auf
+  max. 8 gleichzeitige Geraete begrenzt (Windows-ICS-Limit, keine offizielle
+  Einstellung zum Erhoehen) - bei groesseren Feiern ggf. externer
+  Reiserouter statt des eingebauten Hotspots noetig (siehe
+  deploy/KIOSK_SETUP.md).
 - Startseite zeigt aktuell gezeichnete Illustrationen statt echter
   Kundenfotos (siehe "Startseite: Kundenbewertungen und Illustrationen"
   oben) - sollte durch echte, mit Einwilligung freigegebene Event-Fotos

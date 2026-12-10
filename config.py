@@ -80,6 +80,13 @@ LOCAL_GALLERY_HOST = _get_str("local_gallery", "host", "192.168.137.1")
 LOCAL_GALLERY_PORT = _get_int("local_gallery", "port", 8743)
 LOCAL_GALLERY_SESSION_TTL_SECONDS = _get_int("local_gallery", "session_ttl_seconds", 6 * 60 * 60)
 
+# WLAN-Name/-Passwort des Hotspots, die auf der COLLAGE-Seite neben dem
+# QR-Code angezeigt werden (siehe Ablauf unten) - Gaeste muessen sich erst
+# mit diesem WLAN verbinden, bevor der QR-Code funktioniert, das ist sonst
+# nicht offensichtlich. Leer = genereller Hinweistext ohne konkreten Namen.
+LOCAL_GALLERY_WIFI_SSID = _get_str("local_gallery", "wifi_ssid", "")
+LOCAL_GALLERY_WIFI_PASSWORD = _get_str("local_gallery", "wifi_password", "")
+
 # Eingebautes Standardlayout (4 Bilder als 2x2-Collage), falls die Box
 # noch nie erfolgreich mit der Cloud synchronisiert hat. Die Box muss
 # auch ganz ohne Internetverbindung voll funktionieren.
