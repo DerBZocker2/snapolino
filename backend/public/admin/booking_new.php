@@ -213,9 +213,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($formAction === 'review' || $formA
             <?php if ($review['pricing']['returning_discount_cents'] > 0): ?>
                 <tr><td>Stammkundenrabatt</td><td class="nowrap">&minus;<?= money_from_cents($review['pricing']['returning_discount_cents']) ?></td></tr>
             <?php endif; ?>
-            <?php foreach ($review['pricing']['promotions'] as $promotion): ?>
-                <tr><td>Rabattaktion: <?= htmlspecialchars($promotion['name'], ENT_QUOTES) ?></td>
-                    <td class="nowrap">&minus;<?= money_from_cents($promotion['discount_cents']) ?></td></tr>
+            <?php foreach ($review['pricing']['promotions'] as $applied): ?>
+                <tr><td>Rabattaktion: <?= htmlspecialchars($applied['promotion']['name'], ENT_QUOTES) ?></td>
+                    <td class="nowrap">&minus;<?= money_from_cents($applied['discount_cents']) ?></td></tr>
             <?php endforeach; ?>
             <tr><td><strong>Gesamtpreis</strong></td><td class="nowrap"><strong><?= money_from_cents($review['pricing']['total']) ?></strong></td></tr>
         </table>
